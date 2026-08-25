@@ -120,7 +120,7 @@ int main(){
     DroneState droneState;
     DroneState desiredState;
 
-    DroneState estimated;
+    //DroneState estimated;
     DroneState error;
 
     PController pid(2,2,2,2);
@@ -129,14 +129,17 @@ int main(){
     //sensors implementation
     imu.setAccelSensorSaturation(-2*g,2*g);
     imu.setGyroSensorSaturation(-250,250);
+
+    imu.activateAccelNoise(false);
+    imu.activateGyroNoise(false);
     
     //motiongenerator implementation
     float dt=0.01f;
     motionGen.setDeltaTime(dt);
     
     //set drone start position
-    droneState.setPosition(0,0,18);
-    droneState.setOrientation(0,0,60);
+    //droneState.setPosition(0,0,);
+    //droneState.setOrientation(0,0,60);
    
     desiredState.setPosition(0,0,19.62f);
     desiredState.setOrientation(0,0,40);
@@ -146,16 +149,40 @@ int main(){
     cout << "[Initial] Desired state :"<<endl ;
     desiredState.printFullDroneStateData();
 
+    DroneState estimated(droneState);
+    
+    /*estimated.setPosition(
+        droneState.getPosition()[0],
+        droneState.getPosition()[1],
+        droneState.getPosition()[2]
+    );
+
+    estimated.setVelocity(
+        droneState.getVelocity()[0],
+        droneState.getVelocity()[1],
+        droneState.getVelocity()[2]
+    );
+
+    estimated.setAcceleration(0, 0, 0);
+
+    estimated.setOrientation(
+        droneState.getOrientation()[0],
+        droneState.getOrientation()[1],
+        droneState.getOrientation()[2]
+    );
+
+    estimated.setAngularVelocity(0, 0, 0);
+    estimated.setAngularAcceleration(0, 0, 0);*/
+
     int i=0;
 
-    while(motionGen.getCurrentTime()<=12.78){
+    while(motionGen.getCurrentTime()<=10){
 
-        motionGen.takeoffHoverLandingScenario(droneState,30,0,0);
+        motionGen.linearMovementScenario(droneState,30,0,0);
         
         //droneState.setPosition(0,0,18);
         imu.updateMeasures(droneState);
-        motionGen.update();
-
+        
         ImuPacket packet = builder.createImuPacket(imu);
         bool isPacketValid = packetValidator.validate(packet);
 
@@ -163,15 +190,17 @@ int main(){
 
             estimated.computePosition(packet,dt);
             //error.computeError(desiredState,estimated);
-            error.computeError(desiredState,droneState);
+            //error.computeError(desiredState,droneState);
+            error.computeError(droneState,estimated);
 
-            cout<<"[Original state] #"<<i<<" :"<<endl;
+
+            cout<<"[Original state] #"<<i<<" : curentTime ="<<motionGen.getCurrentTime()<<" s"<<endl;
             droneState.printFullDroneStateData();
 
-            cout<<"[Estimated state] #"<<i<<" :"<<endl;
+            cout<<"[Estimated state] #"<<i<<" : curentTime ="<<motionGen.getCurrentTime()<<" s"<<endl;
             estimated.printFullDroneStateData();
 
-            cout<<"[Error state] #"<<i<<" :"<<endl;
+            cout<<"[Error state] #"<<i<<" : curentTime ="<<motionGen.getCurrentTime()<<" s"<<endl;
             error.printFullDroneStateData();
 
             vector<float> errorOrientation = error.getOrientation();
@@ -185,9 +214,11 @@ int main(){
 
             MotorCommand commands = motor.mix(thrustCorrection,rollCorrection,pitchCorrection,yawCorrection);
 
-            cout<<"[ControllerTask] Commands #"<<i<<" :"<<endl;
-            printMotorCommand(commands);
+            //cout<<"[Motor mix] Commands #"<<i<<" : curentTime ="<<motionGen.getCurrentTime()<<" s"<<endl;
+            //printMotorCommand(commands);
             i++;
+            motionGen.update();
+
         }
     }
     

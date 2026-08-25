@@ -36,6 +36,12 @@ class IMU : public Gyroscope, public Accelerometer {
         void setGyroSensorSaturation(float min,float max);
         void setGyroSensorError(float mean,float sigma,float b);
 
+        void activateGyroNoise(bool status);
+        bool getGyroNoiseActivity();
+
+        void activateAccelNoise(bool status);
+        bool getAccelNoiseActivity();
+
         void updateMeasures(DroneState& drone);
 
         

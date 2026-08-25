@@ -58,6 +58,22 @@ void IMU::setGyroSensorSaturation(float min,float max){
     gyroSensorSat.setMaxSaturation(max);
 }
 
+void IMU::activateGyroNoise(bool status){
+    gyroSensorErr.setActivity(status);
+}
+
+bool IMU::getGyroNoiseActivity(){
+    return gyroSensorErr.getActivity();
+}
+
+void IMU::activateAccelNoise(bool status){
+    accelSensorErr.setActivity(status);
+}
+
+bool IMU::getAccelNoiseActivity(){
+    return accelSensorErr.getActivity();
+}
+
 //check
 void IMU::updateMeasures(DroneState& drone){
     
