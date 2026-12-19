@@ -120,7 +120,7 @@ int main(){
     DroneState droneState;
     DroneState desiredState;
 
-    //DroneState estimated;
+    DroneState estimated;
     DroneState error;
 
     PController pid(2,2,2,2);
@@ -149,9 +149,9 @@ int main(){
     cout << "[Initial] Desired state :"<<endl ;
     desiredState.printFullDroneStateData();
 
-    DroneState estimated(droneState);
+    //DroneState estimated(droneState);
     
-    /*estimated.setPosition(
+    estimated.setPosition(
         droneState.getPosition()[0],
         droneState.getPosition()[1],
         droneState.getPosition()[2]
@@ -172,15 +172,14 @@ int main(){
     );
 
     estimated.setAngularVelocity(0, 0, 0);
-    estimated.setAngularAcceleration(0, 0, 0);*/
+    estimated.setAngularAcceleration(0, 0, 0);
 
     int i=0;
 
-    while(motionGen.getCurrentTime()<=10){
+    while(motionGen.getCurrentTime()<=8){
 
-        motionGen.linearMovementScenario(droneState,30,0,0);
+        motionGen.takeoffHoverLandingScenario(droneState,30,0,0,10);
         
-        //droneState.setPosition(0,0,18);
         imu.updateMeasures(droneState);
         
         ImuPacket packet = builder.createImuPacket(imu);
@@ -200,8 +199,8 @@ int main(){
             cout<<"[Estimated state] #"<<i<<" : curentTime ="<<motionGen.getCurrentTime()<<" s"<<endl;
             estimated.printFullDroneStateData();
 
-            cout<<"[Error state] #"<<i<<" : curentTime ="<<motionGen.getCurrentTime()<<" s"<<endl;
-            error.printFullDroneStateData();
+            //cout<<"[Error state] #"<<i<<" : curentTime ="<<motionGen.getCurrentTime()<<" s"<<endl;
+            //error.printFullDroneStateData();
 
             vector<float> errorOrientation = error.getOrientation();
             vector<float> errorPosition = error.getPosition();

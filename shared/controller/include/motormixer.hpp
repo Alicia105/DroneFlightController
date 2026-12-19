@@ -10,6 +10,7 @@ class MotorMixer
         MotorMixer();
         ~MotorMixer();
         MotorCommand mix(float thrust, float rollCorrection, float pitchCorrection, float yawCorrection);
+        float clampMotorCommand(float rawValue);
 };
 
 

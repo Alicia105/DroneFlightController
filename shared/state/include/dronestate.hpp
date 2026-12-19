@@ -21,6 +21,7 @@ class DroneState {
 
     public:
         DroneState();
+        //DroneState(const DroneState& d);
         ~DroneState();
 
         //Setters
@@ -53,7 +54,7 @@ class DroneState {
         void computePosition(const ImuPacket& imu,float dt);
         void computeError(DroneState& desiredState,DroneState& estimatedState);
         float normalizeAngle(float angle);
-         //void applyMotorCommand(MotorCommand& commands);
+        //void applyMotorCommand(MotorCommand& commands);
 
 };
 

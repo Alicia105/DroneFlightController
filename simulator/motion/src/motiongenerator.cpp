@@ -9,6 +9,9 @@ MotionGenerator::MotionGenerator(){
     currentTime=0;
     simulationDurationTime=0;
     dt=0;
+    deceleration=0;
+    decelerationTime=0;
+    isDecelerationComputed = false;  
 }
 
 MotionGenerator::~MotionGenerator(){
@@ -170,7 +173,7 @@ void MotionGenerator::rollAndPitchAndYaw(DroneState& drone,float rollAmplitude,f
 void MotionGenerator::takeOff(DroneState& drone){
     float g=-9.81;
     
-    float az = -g;
+    float az = 2;
     float vz = drone.getVelocity()[2] + az*dt;
     float z = drone.getPosition()[2] + drone.getVelocity()[2]*dt+0.5f*az*dt*dt;
 
@@ -201,6 +204,67 @@ void MotionGenerator::landing(DroneState& drone){
   
 }
 
+void MotionGenerator::computeDecelerationToAltitude(DroneState& drone,float targetAltitude){
+    float z = drone.getPosition()[2];
+    float vz = drone.getVelocity()[2];
+
+    float distance = targetAltitude - z;
+
+    if (distance <= 0.0f || vz <= 0.0f) {
+        deceleration = 0.0f;
+        decelerationTime = 0.0f;
+        return;
+    }
+
+    deceleration =
+        -(vz * vz) / (2.0f * distance);
+
+    decelerationTime =
+        -vz / deceleration;
+}
+
+void MotionGenerator::decelerate(DroneState& drone){
+    vector<float> position = drone.getPosition();
+    vector<float> velocity = drone.getVelocity();
+
+    float vz = velocity[2];
+
+    float newVz = vz + deceleration * dt;
+
+    if (newVz < 0.0f)
+        newVz = 0.0f;
+
+    float newZ =
+        position[2]
+        + vz * dt
+        + 0.5f * deceleration * dt * dt;
+
+    drone.setAcceleration(
+        0.0f,
+        0.0f,
+        deceleration
+    );
+
+    drone.setVelocity(
+        velocity[0],
+        velocity[1],
+        newVz
+    );
+
+    drone.setPosition(
+        position[0],
+        position[1],
+        newZ
+    );
+    cout << "[Deceleration] "
+     << "z=" << position[2]
+     << " vz=" << vz
+     << " az=" << deceleration
+     << " newVz=" << newVz
+     << " newZ=" << newZ
+     << endl;
+}
+
 //print
 void MotionGenerator::printMotionGeneratorData(){
     cout<<"simulation time : "<<simulationDurationTime<<" s"<<endl;
@@ -212,58 +276,112 @@ void MotionGenerator::printMotionGeneratorData(){
 //scenario
 
 //lands after 12.77s
-void MotionGenerator::takeoffHoverLandingScenario(DroneState& drone,float r, float p, float y){
+void MotionGenerator::takeoffHoverLandingScenario(DroneState& drone,float r, float p, float y, float altitude){
+    //isDecelerationComputed = false;
     if(currentTime<=2){
         takeOff(drone);
     }
-    if(currentTime>2 && currentTime<10){
-        hover(drone,r,p,y);
-    }
-    if(currentTime>=10){
-        landing(drone);
-    }
-    if(drone.getPosition()[2]==0 && currentTime>=10){
-        return;
-    }
-}
+    if(!isDecelerationComputed && currentTime>2){
+        computeDecelerationToAltitude(drone,altitude);
+        cout << "[Deceleration] "
+        << "z=" << drone.getPosition()[2]
+        << " vz=" << drone.getVelocity()[2]
+        << " a=" << deceleration
+        << " time=" << decelerationTime
+        << endl;
 
-void MotionGenerator::linearMovementScenario(DroneState& drone,float r, float p, float y){
+        isDecelerationComputed = true;
+    }
+    //decelerationTime=2.96513
+    if(currentTime>2 && currentTime<=2+decelerationTime){
+        decelerate(drone);
+    }
+    if(currentTime>2+decelerationTime && currentTime<=8){
+        float progress = (currentTime - 2-decelerationTime) / (8-2-decelerationTime);
+        float roll = r * progress;
+        float pitch = p * progress;
+        float yaw = y * progress;
+
+        drone.setOrientation(roll, pitch, yaw);
+    }
+    if(currentTime>8 && currentTime<=14){
+        hover(drone,r,p,y);
+    }
+    if(currentTime>14){
+        landing(drone);
+    }
+    /*if(drone.getPosition()[2]==0 && currentTime>=10){
+        return;
+    }*/
+}
+//to modify
+void MotionGenerator::linearMovementScenario(DroneState& drone,float r, float p, float y, float altitude){
+    //isDecelerationComputed = false;
     if(currentTime<=2){
         takeOff(drone);
     }
-    if(currentTime>2 && currentTime<=6){
+    if(!isDecelerationComputed && currentTime>2){
+        computeDecelerationToAltitude(drone, altitude);
+        isDecelerationComputed = true;
+        cout << "[Deceleration] "
+        << "z=" << drone.getPosition()[2]
+        << " vz=" << drone.getVelocity()[2]
+        << " a=" << deceleration
+        << " time=" << decelerationTime
+        << endl;
+    }//decelerationTime=2.96513
+    if(currentTime>2 && currentTime<=2+decelerationTime){
+        decelerate(drone);
+    }
+    if(currentTime>2+decelerationTime && currentTime<=8){
+        float progress = (currentTime - 8.0f) / (8-2-decelerationTime);
+        float roll = r * progress;
+        float pitch = p * progress;
+        float yaw = y * progress;
+
+        drone.setOrientation(roll, pitch, yaw);
+    }
+    if(currentTime>8 && currentTime<=12){
         hover(drone,r,p,y);
     }
-    if(currentTime>6 && currentTime<=10){
-        vector<float> orientation = drone.getOrientation();
-        orientation[1] = orientation[1]-30;
-        drone.setOrientation(0,orientation[1],0);
+    if(currentTime>12 && currentTime<=16){
+        // Transition progressive vers -30° de pitch
+        float progress = (currentTime - 6.0f) / 4.0f;
+        float pitch = -30.0f * progress;
+
+        drone.setOrientation(0.0f, pitch, 0.0f);
+
+        drone.setVelocity(0.0f, 0.0f, 0.0f);
     }
-    if(currentTime>10 && currentTime<=15){
+    if(currentTime>16 && currentTime<=19){
+        // Translation with constant velocity of 5 m/s
+        float vx = 5.0f;
+
         vector<float> position = drone.getPosition();
-        vector<float> velocity = drone.getVelocity();
-        float vx = 5;
-        float x = 5*dt;
-        position[0] = position[0] + x;
-        velocity[0] = velocity[0]+ vx;
-        
+
+        position[0] += vx * dt;
+
         drone.setPosition(position[0],position[1],position[2]);
-        drone.setVelocity(velocity[0],0,0);
+        drone.setVelocity(vx, 0.0f, 0.0f);
     }
-    if(currentTime>15 && currentTime<=19){
-        vector<float> orientation = drone.getOrientation();
-        orientation[1] = orientation[1]-30;
-        drone.setOrientation(0,orientation[1],0);
+    if(currentTime>20 && currentTime<=23){
+        // Retour progressif de -30° vers 0°
+        float progress = (currentTime - 15.0f) / 4.0f;
+        float pitch = -30.0f * (1.0f - progress);
+
+        drone.setOrientation(0.0f, pitch, 0.0f);
+
+        drone.setVelocity(0.0f, 0.0f, 0.0f);
     }
-    if(currentTime>19 && currentTime<=23){
+    if(currentTime>23 && currentTime<=28){
         hover(drone,r,p,y);
     }
-    if(currentTime>23){
+    if(currentTime>28){
         landing(drone);
     }
-    if(drone.getPosition()[2]==0 && currentTime>23){
+    /*if(drone.getPosition()[2]==0 && currentTime>23){
         return;
-    }
+    }*/
 }
 
 void MotionGenerator::sinusoidalRollScenario(DroneState& drone,float amplitude, float frequency){
@@ -331,68 +449,142 @@ void MotionGenerator::squareScenario(DroneState& drone){
         takeOff(drone);
     }
     if(currentTime>2 && currentTime<=7){
+        // Side 1 : +X
+        float vx = 5.0f;
         vector<float> position = drone.getPosition();
-        vector<float> velocity = drone.getVelocity();
-        vector<float> orientation = drone.getOrientation();
-        float vx = 5;
-        float x = 5*dt;
-        position[0] = position[0] + x;
-        velocity[0] = velocity[0]+ vx;
-        orientation[2] = orientation[2]-45;
+        position[0] += vx * dt;
 
-        drone.setOrientation(0,0,orientation[2]);
         drone.setPosition(position[0],position[1],position[2]);
-        drone.setVelocity(velocity[0],0,0);
+
+        drone.setVelocity(vx, 0.0f, 0.0f);
+        drone.setOrientation(0.0f, 0.0f, 0.0f);
     }
     if(currentTime>7 && currentTime<=12){
-        vector<float> position = drone.getPosition();
-        vector<float> velocity = drone.getVelocity();
-        vector<float> orientation = drone.getOrientation();
-        float vy = 5;
-        float y = 5*dt;
+        // Side 2 : +Y
+        float vy = 5.0f;
 
-        position[1] = position[1] + y;
-        velocity[1] = velocity[1] + vy; 
-        orientation[2] = orientation[2]-45;
-        
-        drone.setOrientation(0,0,orientation[2]);
+        vector<float> position = drone.getPosition();
+
+        position[1] += vy * dt;
+
         drone.setPosition(position[0],position[1],position[2]);
-        drone.setVelocity(0,velocity[1],0);
+
+        drone.setVelocity(0.0f, vy, 0.0f);
+        drone.setOrientation(0.0f, 0.0f, -90.0f);
         
     }
     if(currentTime>12 && currentTime<=17){
+        // Side 3 : -X
+        float vx = -5.0f;
+
         vector<float> position = drone.getPosition();
-        vector<float> velocity = drone.getVelocity();
-        vector<float> orientation = drone.getOrientation();
-        float vx = 5;
-        float x = -5*dt;
-        position[0] = position[0] + x;
-        velocity[0] = velocity[0]+ vx;
-        orientation[2] = orientation[2]-45;
-        
-        drone.setOrientation(0,0,orientation[2]);
+
+        position[0] += vx * dt;
+
         drone.setPosition(position[0],position[1],position[2]);
-        drone.setVelocity(velocity[0],0,0);
+
+        drone.setVelocity(vx, 0.0f, 0.0f);
+        drone.setOrientation(0.0f, 0.0f, -180.0f);
     }
     if(currentTime>17 && currentTime<=22){
-        vector<float> position = drone.getPosition();
-        vector<float> velocity = drone.getVelocity();
-        vector<float> orientation = drone.getOrientation();
-        float vy = 5;
-        float y = -5*dt;
+        // Side 4 : -Y
+        float vy = -5.0f;
 
-        position[1] = position[1] + y;
-        velocity[1] = velocity[1] + vy; 
-        orientation[2] = orientation[2]-45;
-        
-        drone.setOrientation(0,0,orientation[2]);
+        vector<float> position = drone.getPosition();
+
+        position[1] += vy * dt;
+
         drone.setPosition(position[0],position[1],position[2]);
-        drone.setVelocity(0,velocity[1],0);
+
+        drone.setVelocity(0.0f, vy, 0.0f);
+        drone.setOrientation(0.0f, 0.0f, 90.0f);
     }
     if(currentTime>22){
         landing(drone);
     }
-    if(drone.getPosition()[2]==0 && currentTime>22){
+    /*if(drone.getPosition()[2]==0 && currentTime>22){
         return;
+    }*/
+}
+
+void MotionGenerator::rollPerturbationScenario(DroneState& drone,float perturbation){
+    bool rollPerturbationApplied;
+    // Phase 1 : stabilisation / vol stationnaire
+    if (currentTime <= 2.0f){
+        hover(drone, 0.0f, 0.0f, 0.0f);
+        rollPerturbationApplied = false;
+    }
+
+    // Phase 2 : perturbation + récupération
+    else if (currentTime <= 8.0f){
+        if (!rollPerturbationApplied)
+        {
+            vector<float> orientation = drone.getOrientation();
+
+            orientation[0] += perturbation;
+
+            // Normalisation [-180°, +180°]
+            if (orientation[0] > 180.0f)
+                orientation[0] -= 360.0f;
+
+            if (orientation[0] < -180.0f)
+                orientation[0] += 360.0f;
+
+            drone.setOrientation(
+                orientation[0],
+                orientation[1],
+                orientation[2]
+            );
+
+            rollPerturbationApplied = true;
+        }
+
+        // Rien d'autre :
+        // le contrôleur doit maintenant corriger la perturbation.
+    }
+
+    // Phase 3 : atterrissage
+    else
+    {
+        landing(drone);
+    }
+}
+
+void MotionGenerator::altitudePerturbationScenario(DroneState& drone,float altitudeDrop){
+    bool altitudePerturbationApplied;
+    // Phase 1 : décollage
+    if (currentTime <= 2.0f)
+    {
+        takeOff(drone);
+        altitudePerturbationApplied = false;
+    }
+
+    // Phase 2 : perturbation + récupération
+    else if (currentTime <= 8.0f)
+    {
+        if (!altitudePerturbationApplied)
+        {
+            vector<float> position = drone.getPosition();
+
+            position[2] -= altitudeDrop;
+
+            if (position[2] < 0.0f)
+                position[2] = 0.0f;
+
+            drone.setPosition(
+                position[0],
+                position[1],
+                position[2]
+            );
+
+            altitudePerturbationApplied = true;
+        }
+
+        // Le contrôleur récupère l'altitude.
+    }
+
+    // Phase 3 : atterrissage
+    else{
+        landing(drone);
     }
 }

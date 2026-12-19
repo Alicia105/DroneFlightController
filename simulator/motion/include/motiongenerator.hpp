@@ -7,7 +7,10 @@ class MotionGenerator{
     private :
         float currentTime;
         float dt;
-        float simulationDurationTime;     
+        float simulationDurationTime;
+        float deceleration;
+        float decelerationTime;
+        bool isDecelerationComputed;     
 
     public :
         MotionGenerator();
@@ -33,7 +36,10 @@ class MotionGenerator{
         void rollAndYaw(DroneState& drone,float rollAmplitude,float yawAmplitude,float frequency); //sinusoidal Roll + sinusoidal Yaw
         void rollAndPitchAndConstantYaw(DroneState& drone,float rollAmplitude,float pitchAmplitude,float yawRate, float frequency); //sinusoidal Roll + sinusoidalRoll Pitch + constant Yaw
         void rollAndPitchAndYaw(DroneState& drone,float rollAmplitude,float pitchAmplitude,float yawAmplitude, float frequency); //sinusoidal Roll + sinusoidal Pitch + sinusoidal Yaw
-       
+        
+        void computeDecelerationToAltitude(DroneState& drone,float targetAltitude);
+        void decelerate(DroneState& drone);
+
         void printMotionGeneratorData();
         
 
@@ -43,14 +49,15 @@ class MotionGenerator{
         //landing simplifié
         void landing(DroneState& drone);
 
-        
-    void takeoffHoverLandingScenario(DroneState& drone,float r, float p, float y);
-    void linearMovementScenario(DroneState& drone,float r, float p, float y);
-    void sinusoidalRollScenario(DroneState& drone,float amplitude, float frequency);
-    void sinusoidalPitchScenario(DroneState& drone,float amplitude, float frequency);
-    void rollAndPitchAndYawScenario(DroneState& drone,float rollAmplitude,float pitchAmplitude,float yawAmplitude, float frequency);
-    void constantYawScenario(DroneState& drone,float yawRate);
-    void squareScenario(DroneState& drone);
+        void takeoffHoverLandingScenario(DroneState& drone,float r, float p, float y, float altitude);
+        void linearMovementScenario(DroneState& drone,float r, float p, float y, float altitude);
+        void sinusoidalRollScenario(DroneState& drone,float amplitude, float frequency);
+        void sinusoidalPitchScenario(DroneState& drone,float amplitude, float frequency);
+        void rollAndPitchAndYawScenario(DroneState& drone,float rollAmplitude,float pitchAmplitude,float yawAmplitude, float frequency);
+        void constantYawScenario(DroneState& drone,float yawRate);
+        void squareScenario(DroneState& drone);
+        void rollPerturbationScenario(DroneState& drone,float perturbation);
+        void altitudePerturbationScenario(DroneState& drone,float altitudeDrop);
 
 };
 

@@ -14,6 +14,40 @@ DroneState::DroneState():weight(0) {
     angularAcceleration = vector<float>(3, 0); //awx,awy,awz
 }
 
+/*DroneState::DroneState(const DroneState& d) {
+    setPosition(
+        d.getPosition()[0],
+        d.getPosition()[1],
+        d.getPosition()[2]
+    );
+
+    setVelocity(
+        d.getVelocity()[0],
+        d.getVelocity()[1],
+        d.getVelocity()[2]
+    );
+
+    //estimated.setAcceleration(0, 0, 0);
+
+    setOrientation(
+        d.getOrientation()[0],
+        d.getOrientation()[1],
+        d.getOrientation()[2]
+    );
+
+    setAngularVelocity(0, 0, 0);
+    setAngularAcceleration(0, 0, 0);
+
+    /*position = d.getPosition();
+    velocity = d.getVelocity();
+    acceleration = d.getAcceleration();
+
+    orientation = d.getOrientation();
+    angularVelocity = d.getAngularVelocity();
+    angularAcceleration = d.getAngularAcceleration();
+    weight = d.getWeight();
+}*/
+
 DroneState::~DroneState() {
 
 }
@@ -181,6 +215,13 @@ void DroneState::computePosition(const ImuPacket& imu, float dt){
     float awz = (wz-oldAngularVelocity[2])/dt;
 
     setAngularAcceleration(awx,awy,awz);
+
+    cout << "az = " << az
+     << " | oldVz = " << oldVelocity[2]
+     << " | newVz = " << vz
+     << " | oldZ = " << oldPosition[2]
+     << " | newZ = " << z
+     << endl;
 
 }
 
