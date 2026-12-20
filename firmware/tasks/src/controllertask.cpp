@@ -30,12 +30,12 @@ void controllerTask(void* parameter){
     
     int i = 0;
 
+    DroneState estimated;
+    DroneState error;
+
     while (true){
 
         ImuPacket packet = driver.readFreeRTOS();
-       
-        DroneState estimated;
-        DroneState error;
 
         bool isPacketValid=packetValidator.validate(packet);
 
@@ -45,13 +45,18 @@ void controllerTask(void* parameter){
             error.computeError(desiredState,estimated);
 
             vector<float> errorOrientation = error.getOrientation();
+            vector<float> errorPosition = error.getPosition();
 
-            float thrustCorrection = pid.computeThrust(10.0f);
+            float thrustCorrection = pid.computeThrust(errorPosition[2]);
             float rollCorrection = pid.computeRoll(errorOrientation[0]);
             float pitchCorrection = pid.computePitch(errorOrientation[1]);
             float yawCorrection = pid.computeYaw(errorOrientation[2]);
             MotorCommand commands = motor.mix(thrustCorrection,rollCorrection,pitchCorrection,yawCorrection);
-
+            cout<<"[ControllerTask] Computed errors #"<<i<<" :"<<endl;
+            cout << "Desired Z : " << desiredState.getPosition()[2] << endl;
+            cout << "Estimated Z : " << estimated.getPosition()[2] << endl;
+            cout << "Error Z : " << error.getPosition()[2] << endl;
+            cout << "Thrust correction : " << thrustCorrection << endl;
             cout<<"[ControllerTask] Commands #"<<i<<" :"<<endl;
             printMotorCommand(commands);
 

@@ -2,7 +2,5 @@
 build/*
 external/*
 tests/*
-shared/*
-shared/dronestate/*
 main.exe
 README.md

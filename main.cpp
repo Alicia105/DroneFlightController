@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cmath>
 
 #include "simulator/sensors/include/imu.hpp"
 #include "simulator/sensors/include/sensorSaturation.hpp"
@@ -6,6 +7,7 @@
 #include "simulator/motion/include/motiongenerator.hpp"
 
 #include "shared/state/include/dronestate.hpp"
+#include "shared/state/include/dronedynamics.hpp"
 
 #include "shared/controller/include/motorcommand.hpp"
 #include "shared/controller/include/motormixer.hpp"
@@ -26,8 +28,26 @@
 
 using namespace std;
 
+/*// Initialise un DroneState avec toutes ses grandeurs à zéro
+void initializeDrone(DroneState& drone)
+{
+    drone.setPosition(0, 0, 0);
+    drone.setVelocity(0, 0, 0);
+    drone.setAcceleration(0, 0, 0);
 
-/*int main(){
+    drone.setOrientation(0, 0, 0);
+    drone.setAngularVelocity(0, 0, 0);
+    drone.setAngularAcceleration(0, 0, 0);
+}
+
+// Compare deux valeurs flottantes
+bool approximatelyEqual(float actual, float expected)
+{
+    return fabs(actual - expected) < 0.0001f;
+}
+*/
+
+int main(){
     float g = 9.81;
 
     //queue
@@ -91,8 +111,8 @@ using namespace std;
     ActuatorTaskParameters actuatorParams{&droneState};
 
 
-    xTaskCreate(physicsTask,"PhysicsTask",configMINIMAL_STACK_SIZE,&physicsParams,3,nullptr);
-    xTaskCreate(communicationTask,"CommunicationTask",configMINIMAL_STACK_SIZE,&communicationParams,2,nullptr);
+    xTaskCreate(physicsTask,"PhysicsTask",configMINIMAL_STACK_SIZE,&physicsParams,1,nullptr);
+    xTaskCreate(communicationTask,"CommunicationTask",configMINIMAL_STACK_SIZE,&communicationParams,1,nullptr);
     xTaskCreate(controllerTask,"ControllerTask",configMINIMAL_STACK_SIZE,&controllerParams,1,nullptr);
     xTaskCreate(actuatorTask,"ActuatorTask",configMINIMAL_STACK_SIZE,&actuatorParams,1,nullptr);
     
@@ -101,9 +121,11 @@ using namespace std;
     cout << "Scheduler stopped!" << endl;
 
     return 0;
-}*/
+}
 
 
+/*
+*Boucle de test du Pcontroller
 int main(){
     float g = 9.81;
 
@@ -223,4 +245,6 @@ int main(){
     
 
     return 0;
-}
+}*/
+
+

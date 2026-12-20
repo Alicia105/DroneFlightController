@@ -96,6 +96,7 @@ set(SENSORS_SOURCES
 
 set(SHARED_SOURCES
     ${SHARED_DIR}/state/src/dronestate.cpp
+    ${SHARED_DIR}/state/src/dronedynamics.cpp
     ${SHARED_DIR}/controller/src/pcontroller.cpp
     ${SHARED_DIR}/controller/src/motorcommand.cpp
     ${SHARED_DIR}/controller/src/motormixer.cpp
