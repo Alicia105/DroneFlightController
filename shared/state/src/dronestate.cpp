@@ -216,7 +216,7 @@ void DroneState::computePosition(const ImuPacket& imu, float dt){
 
     setAngularAcceleration(awx,awy,awz);
 
-    cout << "az = " << az
+    cout << "[in Dronestate computePosition()]: az = " << az
      << " | oldVz = " << oldVelocity[2]
      << " | newVz = " << vz
      << " | oldZ = " << oldPosition[2]

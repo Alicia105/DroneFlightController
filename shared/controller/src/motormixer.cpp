@@ -9,10 +9,14 @@ MotorMixer::~MotorMixer(){}
 
 MotorCommand MotorMixer::mix(float thrust, float rollCorrection, float pitchCorrection, float yawCorrection){
     MotorCommand command;
-    command.motor1 = clampMotorCommand(thrust+rollCorrection+pitchCorrection+yawCorrection);
-    command.motor2 = clampMotorCommand(thrust-rollCorrection+pitchCorrection-yawCorrection);
-    command.motor3 = clampMotorCommand(thrust-rollCorrection-pitchCorrection+yawCorrection);
-    command.motor4 = clampMotorCommand(thrust+rollCorrection-pitchCorrection-yawCorrection);
+    //command.motor1 = clampMotorCommand(thrust+rollCorrection+pitchCorrection+yawCorrection);
+    //command.motor2 = clampMotorCommand(thrust-rollCorrection+pitchCorrection-yawCorrection);
+    //command.motor3 = clampMotorCommand(thrust-rollCorrection-pitchCorrection+yawCorrection);
+    //command.motor4 = clampMotorCommand(thrust+rollCorrection-pitchCorrection-yawCorrection);
+    command.motor1 = thrust+rollCorrection+pitchCorrection+yawCorrection;
+    command.motor2 = thrust-rollCorrection+pitchCorrection-yawCorrection;
+    command.motor3 = thrust-rollCorrection-pitchCorrection+yawCorrection;
+    command.motor4 = thrust+rollCorrection-pitchCorrection-yawCorrection;
     return command;
 }
 

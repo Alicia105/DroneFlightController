@@ -28,9 +28,8 @@
 
 using namespace std;
 
-/*// Initialise un DroneState avec toutes ses grandeurs à zéro
-void initializeDrone(DroneState& drone)
-{
+// Initialise un DroneState avec toutes ses grandeurs à zéro
+void initializeDrone(DroneState& drone){
     drone.setPosition(0, 0, 0);
     drone.setVelocity(0, 0, 0);
     drone.setAcceleration(0, 0, 0);
@@ -40,12 +39,6 @@ void initializeDrone(DroneState& drone)
     drone.setAngularAcceleration(0, 0, 0);
 }
 
-// Compare deux valeurs flottantes
-bool approximatelyEqual(float actual, float expected)
-{
-    return fabs(actual - expected) < 0.0001f;
-}
-*/
 
 int main(){
     float g = 9.81;
@@ -96,11 +89,12 @@ int main(){
     motionGen.setDeltaTime(dt);
     
     //set drone start position
-    droneState.setPosition(0,0,0);
+    initializeDrone(droneState);
+    //droneState.setPosition(0,0,0);
     //droneState.setVelocity(1,1,1);
 
-    desiredState.setPosition(0,0,19.62);
-    desiredState.setOrientation(10,2,3);
+    desiredState.setPosition(0,0,20);
+    desiredState.setOrientation(10,20,30);
 
     cout << "[Initial] Drone state :" ;
     droneState.printFullDroneStateData();
@@ -124,6 +118,13 @@ int main(){
     return 0;
 }
 
+/*
+// Compare deux valeurs flottantes
+bool approximatelyEqual(float actual, float expected)
+{
+    return fabs(actual - expected) < 0.0001f;
+}
+*/
 
 /*
 *Boucle de test du Pcontroller

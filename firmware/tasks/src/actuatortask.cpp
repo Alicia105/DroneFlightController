@@ -30,7 +30,7 @@ void actuatorTask(void* parameter){
             
             //cout << "[ActuatorTask] Applying motor commands #"<<i<<" ..." << endl;
             i++;
-            vTaskDelay(pdMS_TO_TICKS(20));
+    
         }
         
     }

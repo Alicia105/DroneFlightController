@@ -8,9 +8,7 @@ QueueHandle_t txQueue = nullptr;
 
 QueueHandle_t motorCommandQueue = nullptr;
 
-SemaphoreHandle_t droneStateMutex = nullptr;
-
-
+SemaphoreHandle_t commandMutex = nullptr;
 
 extern "C" void vApplicationStackOverflowHook(TaskHandle_t xTask,char* pcTaskName){
     (void)xTask;

@@ -62,5 +62,8 @@ void DroneDynamics::update(DroneState& drone,const MotorCommand& commands,float 
     drone.setAngularAcceleration(awx,awy,awz);
     drone.setAngularVelocity(wx,wy,wz);
     drone.setOrientation(ox,oy,oz);
+    cout <<"[in DroneDynamics update()] : Thrust = " << thrust
+     << " | Thrust gain = " << thrustGain
+     << " | Az = " << az << endl;
 
 }

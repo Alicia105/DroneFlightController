@@ -29,7 +29,5 @@ void communicationTask(void* parameter)
 
         //cout << "[CommunicationTask] Sending data #"<<i<<" to UART ..." << endl;
         i++;
-
-        vTaskDelay(pdMS_TO_TICKS(20));
     }
 }
