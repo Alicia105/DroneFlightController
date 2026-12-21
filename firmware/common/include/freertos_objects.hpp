@@ -7,6 +7,7 @@
 #include "../../../external/FreeRTOS/Source/portable/MSVC-MingW/portmacro.h"
 #include "../../../external/FreeRTOS/Source/include/event_groups.h"
 #include "../../../external/FreeRTOS/Source/include/semphr.h"
+#include "../../../shared/controller/include/motorcommand.hpp"
 #include "../../../shared/state/include/dronestate.hpp"
 #include "../../../simulator/motion/include/motiongenerator.hpp"
 #include "../../../simulator/sensors/include/imu.hpp"
@@ -46,18 +47,18 @@ struct PhysicsTaskParameters{
     DroneState* droneState;
     IMU* imu;
     MotionGenerator* motionGen;
+    MotorCommand* motorCommand;
 };
     
 struct ControllerTaskParameters{
     UARTDriver* driver;
     DroneState* original;
     DroneState* desired;
-   // MotorCommand* motorCommand;
 };
 
 struct ActuatorTaskParameters{
     DroneState* droneState;
-    //MotorCommand* motorCommand;
+    MotorCommand* motorCommand;
 };
 
 extern  QueueHandle_t imuQueue;
@@ -66,6 +67,6 @@ extern QueueHandle_t txQueue;
 
 extern QueueHandle_t motorCommandQueue;
 
-extern SemaphoreHandle_t droneStateMutex;
+extern SemaphoreHandle_t commandMutex;
 
 #endif

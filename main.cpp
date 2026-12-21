@@ -56,7 +56,7 @@ int main(){
     motorCommandQueue = xQueueCreate(100, sizeof(MotorCommand));;
     
     //mutex
-    droneStateMutex = xSemaphoreCreateMutex();    
+    commandMutex = xSemaphoreCreateMutex();    
     
     if (imuQueue == nullptr){
         cerr << "Failed to create IMU queue" << endl;
@@ -70,8 +70,8 @@ int main(){
         cerr << "Failed to create rx queue" << endl;
         return 1;
     }
-    if (droneStateMutex == nullptr){
-        cerr << "Failed to create dronestate mutex" << endl;
+    if (commandMutex == nullptr){
+        cerr << "Failed to create motor command mutex" << endl;
         return 1;
     }
   
@@ -84,6 +84,8 @@ int main(){
     
     DroneState droneState;
     DroneState desiredState;
+
+    MotorCommand motorCommands{0,0,0,0};
 
     //sensors implementation
     imu.setAccelSensorSaturation(-2*g,2*g);
@@ -106,10 +108,9 @@ int main(){
     desiredState.printFullDroneStateData();
     
     CommunicationTaskParameters communicationParams{&driver1};
-    PhysicsTaskParameters physicsParams{&droneState,&imu,&motionGen};
-    ControllerTaskParameters controllerParams{&driver1,&droneState,&desiredState,};
-    ActuatorTaskParameters actuatorParams{&droneState};
-
+    PhysicsTaskParameters physicsParams{&droneState,&imu,&motionGen,&motorCommands};
+    ControllerTaskParameters controllerParams{&driver1,&droneState,&desiredState};
+    ActuatorTaskParameters actuatorParams{&droneState,&motorCommands};
 
     xTaskCreate(physicsTask,"PhysicsTask",configMINIMAL_STACK_SIZE,&physicsParams,1,nullptr);
     xTaskCreate(communicationTask,"CommunicationTask",configMINIMAL_STACK_SIZE,&communicationParams,1,nullptr);

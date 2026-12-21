@@ -13,18 +13,29 @@ void physicsTask(void* parameter){
     IMU& imu = *param->imu;
     MotionGenerator& motionGen = *param->motionGen;
     DroneState& drone = *param->droneState;
+    MotorCommand& motorCommands=*param->motorCommand;
 
     PacketBuilder builder;
     PacketValidator packetValidator;
+
+    MotorCommand commands{0,0,0,0};
+    DroneDynamics dynamics(1.0f, 2.0f, 3.0f, 4.0f);
+
+    float dt=0.01f;
+
     int i = 0;
 
     while (true){
-        xSemaphoreTake(droneStateMutex, portMAX_DELAY);
         motionGen.hover(drone,30,0,0);
         imu.updateMeasures(drone);
+
         //cout << "[PhysicsTask] Drone state :";
         //drone.printFullDroneStateData();
-        xSemaphoreGive(droneStateMutex);
+
+        xSemaphoreTake(commandMutex, portMAX_DELAY);
+        motorCommands=commands;
+        dynamics.update(drone,motorCommands,dt);
+        xSemaphoreGive(commandMutex);
 
         motionGen.update();
 

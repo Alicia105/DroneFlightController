@@ -51,7 +51,9 @@ void controllerTask(void* parameter){
             float rollCorrection = pid.computeRoll(errorOrientation[0]);
             float pitchCorrection = pid.computePitch(errorOrientation[1]);
             float yawCorrection = pid.computeYaw(errorOrientation[2]);
+
             MotorCommand commands = motor.mix(thrustCorrection,rollCorrection,pitchCorrection,yawCorrection);
+            
             cout<<"[ControllerTask] Computed errors #"<<i<<" :"<<endl;
             cout << "Desired Z : " << desiredState.getPosition()[2] << endl;
             cout << "Estimated Z : " << estimated.getPosition()[2] << endl;
