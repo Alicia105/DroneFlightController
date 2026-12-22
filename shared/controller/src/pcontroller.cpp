@@ -15,6 +15,13 @@ PController::PController(float t, float r, float p, float y){
     Kp_yaw = y;
 }
 
+PController::PController(float kp){
+    Kp_thrust = kp;
+    Kp_roll = kp;
+    Kp_pitch = kp;
+    Kp_yaw = kp;
+}
+
 PController::~PController(){}
 
 //getters

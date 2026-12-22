@@ -98,6 +98,9 @@ set(SHARED_SOURCES
     ${SHARED_DIR}/state/src/dronestate.cpp
     ${SHARED_DIR}/state/src/dronedynamics.cpp
     ${SHARED_DIR}/controller/src/pcontroller.cpp
+    ${SHARED_DIR}/controller/src/icontroller.cpp
+    ${SHARED_DIR}/controller/src/dcontroller.cpp
+    ${SHARED_DIR}/controller/src/pidcontroller.cpp
     ${SHARED_DIR}/controller/src/motorcommand.cpp
     ${SHARED_DIR}/controller/src/motormixer.cpp
     ${SHARED_DIR}/communication/src/packet.cpp

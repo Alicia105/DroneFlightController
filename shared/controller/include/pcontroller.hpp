@@ -14,6 +14,7 @@ class PController {
     public:
         PController();
         PController(float t, float r, float p, float y);
+        PController(float kp);
         ~PController();
 
         //getters
