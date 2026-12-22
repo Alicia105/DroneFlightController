@@ -56,6 +56,22 @@ float IController::getYaw(){
     return Ki_yaw;
 }
 
+float IController::getThrustIntegral(){
+    return integral_thrust;
+}
+
+float IController::getRollIntegral(){
+    return integral_roll;    
+}
+
+float IController::getPitchIntegral(){
+    return integral_pitch;
+}
+
+float IController::getYawIntegral(){
+    return integral_yaw;
+}
+
 //setters
 void IController::setThrust(float t){
     Ki_thrust = t;

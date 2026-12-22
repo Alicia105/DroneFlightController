@@ -28,6 +28,11 @@ class IController {
         float getPitch();
         float getYaw();
 
+        float getThrustIntegral();
+        float getRollIntegral();
+        float getPitchIntegral();
+        float getYawIntegral();
+
         //setters
         void setThrust(float t);
         void setRoll(float r);

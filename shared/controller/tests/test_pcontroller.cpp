@@ -39,3 +39,18 @@ TEST_CASE("Proportionnal corrector","[PController]"){
     REQUIRE(p.computeYaw(0)==0);
 
 }
+
+TEST_CASE("Proportionnal corrector with unique gain","[PController]"){
+    PController p(2);
+    
+    REQUIRE(p.computeThrust(10)==20);
+    REQUIRE(p.computeRoll(10)==20);
+    REQUIRE(p.computePitch(10)==20);
+    REQUIRE(p.computeYaw(10)==20);
+
+    REQUIRE(p.computeThrust(0)==0);
+    REQUIRE(p.computeRoll(0)==0);
+    REQUIRE(p.computePitch(0)==0);
+    REQUIRE(p.computeYaw(0)==0);
+
+}

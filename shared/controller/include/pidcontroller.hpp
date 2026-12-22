@@ -35,7 +35,7 @@ class PIDController {
         void setDController(float t, float r, float pitch, float y);
 
         //functions
-        void initializeControllers(bool a,bool b,bool c)
+        void initializeControllers(bool a,bool b,bool c);
 
         float computeThrust(float error, float derivativeError, float dt);
         float computeRoll(float error, float derivativeError, float dt);
