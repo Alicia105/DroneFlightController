@@ -6,6 +6,11 @@ IController::IController(){
     Ki_roll = 0;
     Ki_pitch = 0;
     Ki_yaw = 0;
+    
+    integral_thrust = 0;
+    integral_roll = 0;
+    integral_pitch = 0;
+    integral_yaw = 0;
 }
 
 IController::IController(float t, float r, float p, float y){
@@ -13,6 +18,11 @@ IController::IController(float t, float r, float p, float y){
     Ki_roll = r;
     Ki_pitch = p;
     Ki_yaw = y;
+
+    integral_thrust = 0;
+    integral_roll = 0;
+    integral_pitch = 0;
+    integral_yaw = 0;
 }
 
 IController::IController(float ki){
@@ -20,6 +30,11 @@ IController::IController(float ki){
     Ki_roll = ki;
     Ki_pitch = ki;
     Ki_yaw = ki;
+
+    integral_thrust = 0;
+    integral_roll = 0;
+    integral_pitch = 0;
+    integral_yaw = 0;
 }
 
 IController::~IController(){}
@@ -50,8 +65,8 @@ void IController::setRoll(float r){
     Ki_roll = r;
 }
 
-void IController::setPitch(float i){
-    Ki_pitch = p;
+void IController::setPitch(float pgain){
+    Ki_pitch = pgain;
 }
 
 void IController::setYaw(float y){
@@ -60,20 +75,29 @@ void IController::setYaw(float y){
 
 
 float IController::computeThrust(float error,float dt){
-    return Ki_thrust * error;
+    integral_thrust+=error*dt;
+    return Ki_thrust * integral_thrust;
 }
 
 float IController::computeRoll(float error, float dt){
-    return Ki_roll * error;
+    integral_roll+=error*dt;
+    return Ki_roll * integral_roll;
 }
 
 float IController::computePitch(float error, float dt){
-    return Ki_pitch * error;
+    integral_pitch+=error*dt;
+    return Ki_pitch * integral_pitch;
 }
 
 float IController::computeYaw(float error, float dt){
-    return Ki_yaw * error;
+    integral_yaw+=error*dt;
+    return Ki_yaw * integral_yaw;
 }
 
-void IController::reset(){}
+void IController::reset(){
+    integral_thrust = 0;
+    integral_roll = 0;
+    integral_pitch = 0;
+    integral_yaw = 0;
+}
 

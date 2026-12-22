@@ -28,17 +28,6 @@
 
 using namespace std;
 
-// Initialise un DroneState avec toutes ses grandeurs à zéro
-void initializeDrone(DroneState& drone){
-    drone.setPosition(0, 0, 0);
-    drone.setVelocity(0, 0, 0);
-    drone.setAcceleration(0, 0, 0);
-
-    drone.setOrientation(0, 0, 0);
-    drone.setAngularVelocity(0, 0, 0);
-    drone.setAngularAcceleration(0, 0, 0);
-}
-
 
 int main(){
     float g = 9.81;
@@ -89,7 +78,7 @@ int main(){
     motionGen.setDeltaTime(dt);
     
     //set drone start position
-    initializeDrone(droneState);
+    droneState.initializeDrone();
     //droneState.setPosition(0,0,0);
     //droneState.setVelocity(1,1,1);
 

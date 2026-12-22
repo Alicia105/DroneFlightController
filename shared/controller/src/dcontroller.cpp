@@ -33,7 +33,7 @@ float DController::getRoll(){
     return Kd_roll;
 }
 
-float DController::getDitch(){
+float DController::getPitch(){
     return Kd_pitch;
 }
 

@@ -30,9 +30,9 @@ class PIDController {
         DController getDController();
 
         //setters
-        void setPController(float t, float r, float p, float y);
-        void setIController(float t, float r, float p, float y);
-        void setDController(float t, float r, float p, float y);
+        void setPController(float t, float r, float pitch, float y);
+        void setIController(float t, float r, float pitch, float y);
+        void setDController(float t, float r, float pitch, float y);
 
         //functions
         void initializeControllers(bool a,bool b,bool c)
@@ -43,7 +43,6 @@ class PIDController {
         float computeYaw(float error, float derivativeError, float dt);
 
         void reset();
-        //add integral for IController
 };
 
 

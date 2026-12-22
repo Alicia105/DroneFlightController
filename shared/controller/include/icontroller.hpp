@@ -6,6 +6,11 @@
 class IController {
     // IController class implementation
     private:
+        float integral_thrust;
+        float integral_roll;
+        float integral_pitch;
+        float integral_yaw;
+
         float Ki_thrust;
         float Ki_pitch;
         float Ki_roll;
@@ -33,8 +38,6 @@ class IController {
         float computeRoll(float error,float dt);
         float computePitch(float error,float dt);
         float computeYaw(float error,float dt);
-
-        //add integral
 
         //add reset
         void reset();

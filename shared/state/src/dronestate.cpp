@@ -262,6 +262,16 @@ void DroneState::computeError(DroneState& desiredState,DroneState& estimatedStat
 
 }
 
+// Initialise un DroneState avec toutes ses grandeurs à zéro
+void DroneState::initializeDrone(){
+    setPosition(0, 0, 0);
+    setVelocity(0, 0, 0);
+    setAcceleration(0, 0, 0);
+
+    setOrientation(0, 0, 0);
+    setAngularVelocity(0, 0, 0);
+    setAngularAcceleration(0, 0, 0);
+}
 
 /*void DroneState::applyMotorCommand(MotorCommand& commands){
     //   

@@ -1,28 +1,22 @@
 #include <iostream>
 #include "../include/pidcontroller.hpp"
 
-PIDController::PIDController(){
-    PController p;
-    IController i;
-    DController d;
+PIDController::PIDController():p(),i(),d(){
     isPinit=true;
     isIinit=true;
     isDinit=true;
-
 }
 
-PIDController::PIDController(float Kp, float Ki, float Kd){
-    PController p(Kp);
-    IController i(Ki);
-    DController d(Kd);
-
+PIDController::PIDController(float Kp, float Ki, float Kd): p(Kp), i(Ki),d(Kd){
+    isPinit=true;
+    isIinit=true;
+    isDinit=true;
 }
 
-PIDController::PIDController(PController& pc,IController& ic,DController& dc){
-    PController p=pc;
-    IController i=ic;
-    DController d=dc;
-
+PIDController::PIDController(PController& pc,IController& ic,DController& dc):p(pc), i(ic),d(dc){
+    isPinit=true;
+    isIinit=true;
+    isDinit=true;
 }
 
 PIDController::~PIDController(){}
@@ -43,24 +37,24 @@ DController PIDController::getDController(){
 
 //setters
 
-void PIDController::setPController(float t, float r, float p, float y){
+void PIDController::setPController(float t, float r, float pitch, float y){
     p.setThrust(t);
     p.setRoll(r);
-    p.setPitch(p);
+    p.setPitch(pitch);
     p.setYaw(y);
 }
 
-void PIDController::setIController(float t, float r, float p, float y){
+void PIDController::setIController(float t, float r, float pitch, float y){
     i.setThrust(t);
     i.setRoll(r);
-    i.setPitch(p);
+    i.setPitch(pitch);
     i.setYaw(y);
 }
 
-void PIDController::setDController(float t, float r, float p, float y){
+void PIDController::setDController(float t, float r, float pitch, float y){
     d.setThrust(t);
     d.setRoll(r);
-    d.setPitch(p);
+    d.setPitch(pitch);
     d.setYaw(y);
 }
 
@@ -81,7 +75,7 @@ float PIDController::computeThrust(float error, float derivativeError, float dt)
         thrust+=i.computeThrust(error,dt);
     }
     if(isDinit){
-        thrust-=d.computeThrust(derivativeError);
+        thrust+=d.computeThrust(derivativeError);
     }
     return thrust;
 }
@@ -95,7 +89,7 @@ float PIDController::computeRoll(float error, float derivativeError, float dt){
         roll+=i.computeRoll(error,dt);
     }
     if(isDinit){
-        roll-=d.computeRoll(derivativeError);
+        roll+=d.computeRoll(derivativeError);
     }
     return roll;
 }
@@ -109,7 +103,7 @@ float PIDController::computePitch(float error, float derivativeError, float dt){
         pitch+=i.computePitch(error,dt);
     }
     if(isDinit){
-        pitch-=d.computePitch(derivativeError);
+        pitch+=d.computePitch(derivativeError);
     }
     return pitch;
 }
@@ -124,9 +118,11 @@ float PIDController::computeYaw(float error, float derivativeError, float dt){
         yaw+=i.computeYaw(error,dt);
     }
     if(isDinit){
-        yaw-=d.computeYaw(derivativeError);
+        yaw+=d.computeYaw(derivativeError);
     }
     return yaw;
 }
 
-void PIDController::reset(){}
+void PIDController::reset(){
+    i.reset();
+}
