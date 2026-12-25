@@ -25,6 +25,10 @@
 #include "firmware/tasks/include/actuatortask.hpp"
 #include "firmware/tasks/include/communicationtask.hpp"
 
+#include "shared/controller/include/pcontroller.hpp"
+#include "shared/controller/include/icontroller.hpp"
+#include "shared/controller/include/dcontroller.hpp"
+#include "shared/controller/include/pidcontroller.hpp"
 
 using namespace std;
 
@@ -106,6 +110,7 @@ int main(){
 
     return 0;
 }
+
 
 /*
 // Compare deux valeurs flottantes

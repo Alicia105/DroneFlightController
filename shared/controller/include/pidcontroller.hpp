@@ -28,6 +28,10 @@ class PIDController {
         PController getPController();
         IController getIController();
         DController getDController();
+        
+        bool isPActive();
+        bool isIActive();
+        bool isDActive();
 
         //setters
         void setPController(float t, float r, float pitch, float y);

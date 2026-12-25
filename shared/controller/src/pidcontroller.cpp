@@ -34,6 +34,10 @@ DController PIDController::getDController(){
     return d;
 }
 
+bool PIDController::isPActive(){return isPinit;}
+bool PIDController::isIActive(){return isIinit;}
+bool PIDController::isDActive(){return isDinit;}
+
 
 //setters
 
