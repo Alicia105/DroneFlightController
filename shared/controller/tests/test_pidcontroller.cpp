@@ -163,6 +163,7 @@ TEST_CASE("PIDController with only IController activated","[PIDController]"){
     error=-10;
     derivativeError=-100;
     dt=0.1;
+    pid.reset();
 
     REQUIRE(pid.computeThrust(error,derivativeError,dt)==-3);
     REQUIRE(pid.computeRoll(error,derivativeError,dt)==-3);
@@ -210,6 +211,7 @@ TEST_CASE("PIDController fully activated","[PIDController]"){
 
     error=-10;
     derivativeError=-100;
+    pid.reset();
 
     REQUIRE(pid.computeThrust(error,derivativeError,dt)==-423);
     REQUIRE(pid.computeRoll(error,derivativeError,dt)==-423);
@@ -236,7 +238,7 @@ TEST_CASE("PIDController with only P+I Controllers activated","[PIDController]")
 
     error=-10;
     derivativeError=-100;
-
+    pid.reset();
     REQUIRE(pid.computeThrust(error,derivativeError,dt)==-23);
     REQUIRE(pid.computeRoll(error,derivativeError,dt)==-23);
     REQUIRE(pid.computePitch(error,derivativeError,dt)==-23);
@@ -346,16 +348,16 @@ TEST_CASE("Contribution of D Controller is zero","[PIDController]"){
 TEST_CASE("PIDController with one gain per axis","[PIDController]"){
     float t=2;
     float r=3;
-    float p=4;
+    float pitch=4;
     float y=5;
 
     float error=10;
     float derivativeError=100;
     float dt=0.1;
 
-    PController p(t,r,p,y);
-    IController i(t,r,p,y);
-    DController d(t,r,p,y);
+    PController p(t,r,pitch,y);
+    IController i(t,r,pitch,y);
+    DController d(t,r,pitch,y);
 
     PIDController pid(p,i,d);
 
@@ -366,7 +368,17 @@ TEST_CASE("PIDController with one gain per axis","[PIDController]"){
       
 }
 
-//UT-12 missing
+TEST_CASE("UT-12 : Different gains for each axis", "[PIDController]")
+{
+    PIDController controller;
+    controller.setPController(1.0f, 2.0f, 3.0f, 4.0f);
+    controller.initializeControllers(true, false, false);
+
+    REQUIRE(controller.computeThrust(2.0f, 0.0f, 0.1f) == Catch::Approx(2.0f));
+    REQUIRE(controller.computeRoll(2.0f, 0.0f, 0.1f) == Catch::Approx(4.0f));
+    REQUIRE(controller.computePitch(2.0f, 0.0f, 0.1f) == Catch::Approx(6.0f));
+    REQUIRE(controller.computeYaw(2.0f, 0.0f, 0.1f) == Catch::Approx(8.0f));
+}
 
 //Groupe C
 TEST_CASE("Several PID calls with constant error","[PIDController]"){
@@ -374,7 +386,7 @@ TEST_CASE("Several PID calls with constant error","[PIDController]"){
     float error=10;
     float derivativeError=100;
     float dt=0.1;
-    int n=3;
+    int n=4;
 
     for(int j=0;j<n;j++){
         pid.computeThrust(error,derivativeError,dt);
@@ -389,18 +401,61 @@ TEST_CASE("Several PID calls with constant error","[PIDController]"){
     REQUIRE(pid.getIController().getPitchIntegral()==4);
     REQUIRE(pid.getIController().getYawIntegral()==4);
 
-    REQUIRE(pid.getIController().getThrust()==12);
-    REQUIRE(pid.getIController().getRoll()==12);
-    REQUIRE(pid.getIController().getPitch()==12);
-    REQUIRE(pid.getIController().getYaw()==12);
+    REQUIRE(pid.getIController().computeThrust(error,dt)==15);
+    REQUIRE(pid.getIController().computeRoll(error,dt)==15);
+    REQUIRE(pid.getIController().computePitch(error,dt)==15);
+    REQUIRE(pid.getIController().computeYaw(error,dt)==15);
 }
-/*
-TEST_CASE("Several PID calls with constant error","[PIDController]"){
+
+TEST_CASE("UT-14 : Integral remains unchanged when error becomes zero", "[PIDController]")
+{
+    PIDController controller(0.0f, 2.0f, 0.0f);
+    controller.initializeControllers(false, true, false);
+
+    float firstOutput = controller.computeThrust(3.0f, 0.0f, 0.1f);
+    float secondOutput = controller.computeThrust(0.0f, 0.0f, 0.1f);
+
+    REQUIRE(firstOutput == Catch::Approx(0.6f));
+    REQUIRE(secondOutput == Catch::Approx(0.6f));
+}
+
+
+TEST_CASE("UT-15 : Positive and negative errors compensate each other", "[PIDController]")
+{
+    PIDController controller(0.0f, 2.0f, 0.0f);
+    controller.initializeControllers(false, true, false);
+
+    float firstOutput = controller.computeThrust(3.0f, 0.0f, 0.1f);
+    float secondOutput = controller.computeThrust(3.0f, 0.0f, 0.1f);
+    float thirdOutput = controller.computeThrust(-3.0f, 0.0f, 0.1f);
+
+    REQUIRE(firstOutput == Catch::Approx(0.6f));
+    REQUIRE(secondOutput == Catch::Approx(1.2f));
+    REQUIRE(thirdOutput == Catch::Approx(0.6f));
+}
+
+
+TEST_CASE("UT-16 : Integral correctly accounts for variable dt", "[PIDController]")
+{
+    PIDController controller(0.0f, 2.0f, 0.0f);
+    controller.initializeControllers(false, true, false);
+
+    float firstOutput = controller.computeThrust(2.0f, 0.0f, 0.1f);
+    float secondOutput = controller.computeThrust(2.0f, 0.0f, 0.2f);
+    float thirdOutput = controller.computeThrust(2.0f, 0.0f, 0.05f);
+
+    REQUIRE(firstOutput == Catch::Approx(0.4f));
+    REQUIRE(secondOutput == Catch::Approx(1.2f));
+    REQUIRE(thirdOutput == Catch::Approx(1.4f));
+}
+
+
+TEST_CASE("Integral reset","[PIDController]"){
     PIDController pid(2,3,4);
     float error=10;
     float derivativeError=100;
     float dt=0.1;
-    int n=3;
+    int n=4;
 
     for(int j=0;j<n;j++){
         pid.computeThrust(error,derivativeError,dt);
@@ -410,129 +465,72 @@ TEST_CASE("Several PID calls with constant error","[PIDController]"){
 
     }
 
+    pid.reset();
+
+    REQUIRE(pid.getIController().getThrustIntegral()==0);
+    REQUIRE(pid.getIController().getRollIntegral()==0);
+    REQUIRE(pid.getIController().getPitchIntegral()==0);
+    REQUIRE(pid.getIController().getYawIntegral()==0);
+
+}
+
+TEST_CASE("Integral consistency when IController toggled","[PIDController]"){
+    PIDController pid(2,3,4);
+    float error=10;
+    float derivativeError=100;
+    float dt=0.1;
+    int n=4;
+
+    for(int j=0;j<n;j++){
+        pid.computeThrust(error,derivativeError,dt);
+        pid.computeRoll(error,derivativeError,dt);
+        pid.computePitch(error,derivativeError,dt);
+        pid.computeYaw(error,derivativeError,dt);
+
+    }
+    pid.initializeControllers(true,false,true);
+
     REQUIRE(pid.getIController().getThrustIntegral()==4);
     REQUIRE(pid.getIController().getRollIntegral()==4);
     REQUIRE(pid.getIController().getPitchIntegral()==4);
     REQUIRE(pid.getIController().getYawIntegral()==4);
 
-    REQUIRE(pid.getIController().getThrust()==12);
-    REQUIRE(pid.getIController().getRoll()==12);
-    REQUIRE(pid.getIController().getPitch()==12);
-    REQUIRE(pid.getIController().getYaw()==12);
-}
+    pid.initializeControllers(true,true,true);
 
-*/
-
-
-/*
-TEST_CASE("IController implementation","[IController]"){
-    IController i;
-
-    REQUIRE(i.getThrust()==0);
-    REQUIRE(i.getRoll()==0);
-    REQUIRE(i.getPitch()==0);
-    REQUIRE(i.getYaw()==0);
-
-    i.setThrust(1);
-    i.setRoll(2);
-    i.setPitch(3);
-    i.setYaw(4);
-
-    REQUIRE(i.getThrust()==1);
-    REQUIRE(i.getRoll()==2);
-    REQUIRE(i.getPitch()==3);
-    REQUIRE(i.getYaw()==4);
-    
-    REQUIRE(i.getThrustIntegral()==0);
-    REQUIRE(i.getRollIntegral()==0);
-    REQUIRE(i.getPitchIntegral()==0);
-    REQUIRE(i.getYawIntegral()==0);
-}
-
-TEST_CASE("Integral corrector","[IController]"){
-    IController i(2,4,5,6);
-    float dt=1;
-    
-    REQUIRE(i.computeThrust(10,dt)==20);
-    REQUIRE(i.computeRoll(10,dt)==40);
-    REQUIRE(i.computePitch(10,dt)==50);
-    REQUIRE(i.computeYaw(10,dt)==60);
-
-    REQUIRE(i.computeThrust(0,dt)==20);
-    REQUIRE(i.computeRoll(0,dt)==40);
-    REQUIRE(i.computePitch(0,dt)==50);
-    REQUIRE(i.computeYaw(0,dt)==60);
+    REQUIRE(pid.getIController().getThrustIntegral()==4);
+    REQUIRE(pid.getIController().getRollIntegral()==4);
+    REQUIRE(pid.getIController().getPitchIntegral()==4);
+    REQUIRE(pid.getIController().getYawIntegral()==4);
 
 }
 
-
-TEST_CASE("Integral corrector with unique gain","[IController]"){
-    IController i(2);
-    float dt=0.1;
-    
-    REQUIRE(i.computeThrust(10,dt)==2);
-    REQUIRE(i.computeRoll(10,dt)==2);
-    REQUIRE(i.computePitch(10,dt)==2);
-    REQUIRE(i.computeYaw(10,dt)==2);
-
-    REQUIRE(i.computeThrust(0,dt)==2);
-    REQUIRE(i.computeRoll(0,dt)==2);
-    REQUIRE(i.computePitch(0,dt)==2);
-    REQUIRE(i.computeYaw(0,dt)==2);
-
-}
-
-TEST_CASE("Integral corrector computation","[IController]"){
-    IController i(2);
-    float dt=0.1;
-    
-    REQUIRE(i.computeThrust(100,dt)==20);
-    REQUIRE(i.computeRoll(100,dt)==20);
-    REQUIRE(i.computePitch(100,dt)==20);
-    REQUIRE(i.computeYaw(100,dt)==20);
-
-}
-
-TEST_CASE("Integral error computation over time","[IController]"){
-    IController i(2,3,4,5);
+TEST_CASE("Integral reset after IController desactivated","[PIDController]"){
+    PIDController pid(2,3,4);
+    float error=10;
+    float derivativeError=100;
     float dt=0.1;
     int n=4;
-    
+
     for(int j=0;j<n;j++){
-        i.computeThrust(10,dt);
-        i.computeRoll(20,dt);
-        i.computePitch(30,dt);
-        i.computeYaw(40,dt);
+        pid.computeThrust(error,derivativeError,dt);
+        pid.computeRoll(error,derivativeError,dt);
+        pid.computePitch(error,derivativeError,dt);
+        pid.computeYaw(error,derivativeError,dt);
 
     }
-
-    REQUIRE(i.getThrustIntegral()==10*n*dt);//4
-    REQUIRE(i.getRollIntegral()==20*n*dt);//8
-    REQUIRE(i.getPitchIntegral()==30*n*dt);//12
-    REQUIRE(i.getYawIntegral()==40*n*dt);//16
-
-    REQUIRE(i.computeThrust(10,0)==8);
-    REQUIRE(i.computeRoll(20,0)==24);
-    REQUIRE(i.computePitch(30,0)==48);
-    REQUIRE(i.computeYaw(40,0)==80);
-
-}
-
-TEST_CASE("Integral corrector reset","[IController]"){
-    IController i(2);
-    float dt=0.1;
+    pid.initializeControllers(true,false,true);
     
-    i.computeThrust(10,dt);
-    i.computeRoll(10,dt);
-    i.computePitch(10,dt);
-    i.computeYaw(10,dt);
+    REQUIRE(pid.getIController().getThrustIntegral()==4);
+    REQUIRE(pid.getIController().getRollIntegral()==4);
+    REQUIRE(pid.getIController().getPitchIntegral()==4);
+    REQUIRE(pid.getIController().getYawIntegral()==4);
 
-    i.reset();
+    pid.reset();
+    error=0;
 
-    REQUIRE(i.getThrustIntegral()==0);
-    REQUIRE(i.getRollIntegral()==0);
-    REQUIRE(i.getPitchIntegral()==0);
-    REQUIRE(i.getYawIntegral()==0);
+    REQUIRE(pid.getIController().getThrustIntegral()==0);
+    REQUIRE(pid.getIController().getRollIntegral()==0);
+    REQUIRE(pid.getIController().getPitchIntegral()==0);
+    REQUIRE(pid.getIController().getYawIntegral()==0);
 
 }
-*/

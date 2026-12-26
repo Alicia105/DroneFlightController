@@ -7,7 +7,7 @@
 #include "../../../simulator/sensors/include/sensorError.hpp"
 #include "../../../simulator/motion/include/motiongenerator.hpp"
 #include "../../../shared/state/include/dronestate.hpp"
-#include "../../../shared/controller/include/pcontroller.hpp"
+#include "../../../shared/controller/include/pidcontroller.hpp"
 #include "../../../shared/controller/include/motorcommand.hpp"
 #include "../../../shared/controller/include/motormixer.hpp"
 #include "../../../shared/communication/include/packet.hpp"
