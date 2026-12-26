@@ -1,6 +1,7 @@
 #ifndef FREERTOS_OBJECTS_HPP
 #define FREERTOS_OBJECTS_HPP
 
+#include <fstream>
 #include "../../../external/FreeRTOS/Source/include/FreeRTOS.h"
 #include "../../../external/FreeRTOS/Source/include/queue.h"
 #include "../../../external/FreeRTOS/Source/include/task.h"
@@ -14,6 +15,7 @@
 #include "../../../simulator/communication/uart/include/uart_driver.hpp"
 #include "../../../simulator/communication/uart/include/uart_channel.hpp"
 #include "../../../simulator/communication/uart/include/uart_serializer.hpp"
+#include "../../../simulator/logging/include/csvlogger.hpp"
 
 //for FreeRTOS
 //#include "external/FreeRTOS/Source//include/FreeRTOSConfig.h"
@@ -61,11 +63,17 @@ struct ActuatorTaskParameters{
     MotorCommand* motorCommand;
 };
 
+struct LoggerTaskParameters{
+    std::ofstream * file;
+};
+
 extern  QueueHandle_t imuQueue;
 
 extern QueueHandle_t txQueue;
 
 extern QueueHandle_t motorCommandQueue;
+
+extern QueueHandle_t logDataQueue;
 
 extern SemaphoreHandle_t commandMutex;
 

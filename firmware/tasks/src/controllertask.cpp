@@ -34,6 +34,9 @@ void controllerTask(void* parameter){
     pid.initializeControllers(true,true,true);
     float dt=0.01f;
 
+    //LogData
+    LogData log{};
+
     MotorMixer motor;
     
     int j = 0;
@@ -55,6 +58,7 @@ void controllerTask(void* parameter){
             vector<float> errorOrientation = error.getOrientation();
             vector<float> errorPosition = error.getPosition();
             vector<float> errorVelocity = error.getVelocity();
+            vector<float> errorAngularVelocity = error.getAngularVelocity();
 
             float thrustCorrection = pid.computeThrust(errorPosition[2],errorVelocity[2],dt);
             float rollCorrection = pid.computeRoll(errorOrientation[0],0,dt);
@@ -70,6 +74,36 @@ void controllerTask(void* parameter){
             cout << "Thrust correction : " << thrustCorrection << endl;
             cout<<"[ControllerTask] Commands #"<<j<<" :"<<endl;
             printMotorCommand(commands);
+            
+            //for log
+            float p_output_thrust=pid.getPController().getThrust()*errorPosition[2];
+            float p_output_roll=pid.getPController().getRoll()*errorOrientation[0];
+            float p_output_pitch=pid.getPController().getPitch()*errorOrientation[1];
+            float p_output_yaw=pid.getPController().getYaw()*errorOrientation[2];
+
+            float i_output_thrust=pid.getIController().getThrust()*pid.getIController().getThrustIntegral();
+            float i_output_roll=pid.getIController().getRoll()*pid.getIController().getRollIntegral();
+            float i_output_pitch=pid.getIController().getPitch()*pid.getIController().getPitchIntegral();
+            float i_output_yaw=pid.getIController().getYaw()*pid.getIController().getYawIntegral();
+
+            float d_output_thrust=pid.getDController().getThrust()*errorVelocity[2];
+            float d_output_roll=pid.getDController().getRoll()*errorAngularVelocity[0];
+            float d_output_pitch=pid.getDController().getPitch()*errorAngularVelocity[1];
+            float d_output_yaw=pid.getDController().getYaw()*errorAngularVelocity[2];
+
+            log=createLogData(j,j*dt,desiredState.getPosition()[2],estimated.getPosition()[2],error.getPosition()[2],
+            desiredState.getVelocity()[2],estimated.getVelocity()[2],error.getVelocity()[2],
+            desiredState.getAngularVelocity()[0],estimated.getAngularVelocity()[0],errorAngularVelocity[0],
+            desiredState.getAngularVelocity()[1],estimated.getAngularVelocity()[1],errorAngularVelocity[1],
+            desiredState.getAngularVelocity()[2],estimated.getAngularVelocity()[2],errorAngularVelocity[2],
+            p_output_thrust,p_output_roll,p_output_pitch,p_output_yaw,
+            i_output_thrust,i_output_roll,i_output_pitch,i_output_yaw,
+            d_output_thrust,d_output_roll,d_output_pitch,d_output_yaw,
+            thrustCorrection,rollCorrection,pitchCorrection,yawCorrection,estimated.getAcceleration()[2]);
+
+            BaseType_t check = xQueueSend(logDataQueue,&log,pdMS_TO_TICKS(100));
+
+            //end logging
 
             BaseType_t ok = xQueueSend(motorCommandQueue,&commands,pdMS_TO_TICKS(100));
             j++;

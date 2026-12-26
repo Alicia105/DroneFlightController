@@ -55,6 +55,10 @@ set(COMMUNICATION_DIR
     "${SIMULATOR_DIR}/communication/uart/src"
 )
 
+set(LOGGING_DIR
+    "${SIMULATOR_DIR}/logging/src"
+)
+
 set(MOTION_DIR
     "${SIMULATOR_DIR}/motion/src"
 )
@@ -78,6 +82,10 @@ set(COMMUNICATION_SOURCES
     ${COMMUNICATION_DIR}/uart_serializer.cpp
     ${COMMUNICATION_DIR}/uart_driver.cpp
 
+)
+
+set(LOGGING_SOURCES
+    ${LOGGING_DIR}/csvlogger.cpp
 )
 
 set(MOTION_SOURCES
@@ -112,6 +120,7 @@ set(FIRMWARE_SOURCES
     ${FIRMWARE_DIR}/tasks/src/controllertask.cpp
     ${FIRMWARE_DIR}/tasks/src/communicationtask.cpp
     ${FIRMWARE_DIR}/tasks/src/actuatortask.cpp
+    ${FIRMWARE_DIR}/tasks/src/loggertask.cpp
 )
 
 # Source files
@@ -119,12 +128,12 @@ add_executable(DroneFlightController
    main.cpp
    ${FREERTOS_SOURCES}
    ${SENSORS_SOURCES}
+   ${LOGGING_SOURCES}
    ${MOTION_SOURCES}
    ${SHARED_SOURCES}
    ${COMMUNICATION_SOURCES}
    ${FIRMWARE_SOURCES}
 )
-
 
 # Include directories
 target_include_directories(DroneFlightController PRIVATE
@@ -132,6 +141,7 @@ target_include_directories(DroneFlightController PRIVATE
     ${FREERTOS_PORT}/portmacro.h
     
     simulator/sensors/include
+    simulator/logging/include 
     simulator/motion/include    
     simulator/communication/uart/include
     shared/state/include

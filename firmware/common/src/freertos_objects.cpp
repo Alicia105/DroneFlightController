@@ -8,6 +8,8 @@ QueueHandle_t txQueue = nullptr;
 
 QueueHandle_t motorCommandQueue = nullptr;
 
+QueueHandle_t logDataQueue = nullptr;
+
 SemaphoreHandle_t commandMutex = nullptr;
 
 extern "C" void vApplicationStackOverflowHook(TaskHandle_t xTask,char* pcTaskName){
