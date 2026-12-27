@@ -31,7 +31,7 @@ void controllerTask(void* parameter){
     IController i(3);
     DController d(3);
     PIDController pid(p,i,d);
-    pid.initializeControllers(true,true,true);
+    pid.initializeControllers(true,false,true);
     float dt=0.01f;
 
     //LogData

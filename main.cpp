@@ -36,81 +36,7 @@
 
 using namespace std;
 
-int main(){
-    DroneState droneState;
-    DroneState desiredState;
-    DroneState estimated;
-    DroneState error;
 
-    estimated.initializeDrone();
-    desiredState.setPosition(0,0,20);
-    desiredState.setOrientation(10,20,30);
-
-    error.computeError(desiredState,estimated);
-
-    int j=0;
-
-    //PID initialization
-
-    PController p(3);
-    IController i(3);
-    DController d(3);
-    PIDController pid(p,i,d);
-    pid.initializeControllers(true,true,true);
-    float dt=0.01f;
-
-    //Log file
-    ofstream f=createFile(pid.isPActive(),pid.isIActive(),pid.isDActive());
-    printHeader(f);
-
-    //LogData
-    LogData log{};
-
-    vector<float> errorOrientation = error.getOrientation();
-    vector<float> errorPosition = error.getPosition();
-    vector<float> errorVelocity = error.getVelocity();
-    vector<float> errorAngularVelocity = error.getAngularVelocity();
-
-    float thrustCorrection = pid.computeThrust(errorPosition[2],errorVelocity[2],dt);
-    float rollCorrection = pid.computeRoll(errorOrientation[0],0,dt);
-    float pitchCorrection = pid.computePitch(errorOrientation[1],0,dt);
-    float yawCorrection = pid.computeYaw(errorOrientation[2],0,dt);
-    
-    
-    //for log
-    float p_output_thrust=pid.getPController().getThrust()*errorPosition[2];
-    float p_output_roll=pid.getPController().getRoll()*errorOrientation[0];
-    float p_output_pitch=pid.getPController().getPitch()*errorOrientation[1];
-    float p_output_yaw=pid.getPController().getYaw()*errorOrientation[2];
-
-    float i_output_thrust=pid.getIController().getThrust()*pid.getIController().getThrustIntegral();
-    float i_output_roll=pid.getIController().getRoll()*pid.getIController().getRollIntegral();
-    float i_output_pitch=pid.getIController().getPitch()*pid.getIController().getPitchIntegral();
-    float i_output_yaw=pid.getIController().getYaw()*pid.getIController().getYawIntegral();
-
-    float d_output_thrust=pid.getDController().getThrust()*errorVelocity[2];
-    float d_output_roll=pid.getDController().getRoll()*errorAngularVelocity[0];
-    float d_output_pitch=pid.getDController().getPitch()*errorAngularVelocity[1];
-    float d_output_yaw=pid.getDController().getYaw()*errorAngularVelocity[2];
-
-    log=createLogData(j,j*dt,desiredState.getPosition()[2],estimated.getPosition()[2],error.getPosition()[2],
-    desiredState.getVelocity()[2],estimated.getVelocity()[2],error.getVelocity()[2],
-    desiredState.getAngularVelocity()[0],estimated.getAngularVelocity()[0],errorAngularVelocity[0],
-    desiredState.getAngularVelocity()[1],estimated.getAngularVelocity()[1],errorAngularVelocity[1],
-    desiredState.getAngularVelocity()[2],estimated.getAngularVelocity()[2],errorAngularVelocity[2],
-    p_output_thrust,p_output_roll,p_output_pitch,p_output_yaw,
-    i_output_thrust,i_output_roll,i_output_pitch,i_output_yaw,
-    d_output_thrust,d_output_roll,d_output_pitch,d_output_yaw,
-    thrustCorrection,rollCorrection,pitchCorrection,yawCorrection,estimated.getAcceleration()[2]);
-
-    printLine(f,log);
-
-    float g = 9.81;
-
-}
-
-
-/*
 int main(){
     float g = 9.81;
 
@@ -124,24 +50,24 @@ int main(){
     commandMutex = xSemaphoreCreateMutex();    
     
     if (imuQueue == nullptr){
-cerr << "Failed to create IMU queue" << endl;
-return 1;
+        cerr << "Failed to create IMU queue" << endl;
+        return 1;
     }
      if (txQueue == nullptr){
-cerr << "Failed to create tx queue" << endl;
-return 1;
+        cerr << "Failed to create tx queue" << endl;
+        return 1;
     }
     if (motorCommandQueue == nullptr){
-cerr << "Failed to create motor command queue" << endl;
-return 1;
+        cerr << "Failed to create motor command queue" << endl;
+        return 1;
     }
     if (logDataQueue == nullptr){
-cerr << "Failed to create log data queue" << endl;
-return 1;
+        cerr << "Failed to create log data queue" << endl;
+        return 1;
     }
     if (commandMutex == nullptr){
-cerr << "Failed to create motor command mutex" << endl;
-return 1;
+        cerr << "Failed to create motor command mutex" << endl;
+        return 1;
     }
   
     UARTChannel ch1(txQueue);
@@ -157,7 +83,7 @@ return 1;
     MotorCommand motorCommands{0,0,0,0};
 
     //Log file
-    ofstream f=createFile(true,false,false);
+    ofstream f=createFile(true,false,true);
     printHeader(f);
 
     //sensors implementation
@@ -199,7 +125,7 @@ return 1;
 
     return 0;
 }
-*/
+
 
 /*
 // Compare deux valeurs flottantes

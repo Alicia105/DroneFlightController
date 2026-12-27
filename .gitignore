@@ -3,6 +3,5 @@ build/*
 external/*
 tests/*
 data/*
-firmware/*
 main.exe
 README.md
